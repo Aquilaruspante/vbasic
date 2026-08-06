@@ -1,0 +1,24 @@
+{
+  "name": "vbasic",
+  "workspaces": ["packages/CLI", "packages/core"],
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/Aquilaruspante/vbasic#readme",
+  "bugs": {
+    "url": "https://github.com/Aquilaruspante/vbasic/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aquilaruspante/vbasic.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest watch"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.10"
+  }
+}
