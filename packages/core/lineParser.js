@@ -17,4 +17,6 @@ export default function lineParser(text) {
     for (let line of  Object.values(programObject)) {
         output.push(tokenize(line));
     };
+
+    console.log(output);
 };
