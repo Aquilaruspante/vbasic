@@ -1,15 +1,15 @@
 {
   "name": "vbasic-core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "",
   "license": "ISC",
   "author": "",
   "type": "commonjs",
-  "main": "index.js",
+  "main": "lineParser.js",
   "scripts": {
     "test": "vitest watch"
   },
-  "dependencies": {
+  "devDependencies": {
     "vitest": "^4.1.10"
   }
 }
