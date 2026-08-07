@@ -1,0 +1,44 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { callFileNameParser, main } from '../main.js';
+
+vi.mock('../fileNameParser.js', () => ({
+    default: vi.fn((filename) => {})
+}));
+
+import fileNameParser from "../fileNameParser.js";
+
+vi.mock('node:fs', async (importOriginal) => {
+    return {
+        ...await importOriginal,
+        readFileSync: vi.fn()
+    };
+});
+
+import { readFileSync } from 'node:fs';
+
+describe('callFileNamePArser function', () => {
+    beforeEach(() => {
+        vi.resetAllMocks();
+    });
+
+    it('Should return string string when filNameParser true', () => {
+        readFileSync.mockReturnValue('hello world');
+        fileNameParser.mockReturnValue(true);
+
+        const result = callFileNameParser('file.vbas');
+        expect(result).toBe('hello world');
+    });
+
+    it('Should throw "file with wrong extension when fileNameParser false', () => {
+        fileNameParser.mockReturnValue(false);
+
+        expect(() => callFileNameParser('file.txt')).toThrow('File with wrong extension!');
+    })
+});
+
+describe('main function', () => {
+    it('Should throw with "vbasic requires filepath as argument!" if no argument', () => {
+        const filename = undefined;
+        expect(() => main(filename)).toThrow('vbasic requires filepath as argument!');
+    })
+})
