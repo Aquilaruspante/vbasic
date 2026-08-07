@@ -11,7 +11,6 @@ export default function lineParser(text) {
         const lineAddress = parseInt(lineAddressString);
         if (typeof lineAddress === 'number' && !(isNaN(lineAddress))) {
             programObject[lineAddress] = line.slice(lineAddressString.length + 1);
-            console.log(programObject);
         };
     };
 
