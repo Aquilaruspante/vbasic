@@ -1,10 +1,11 @@
 import fileNameParser from "./fileNameParser.js";
 import { readFileSync } from 'node:fs';
+import lineParser from "vbasic-core";
 
 export function callFileNameParser(filename) {
     if (fileNameParser(filename)) {
         const fileString = readFileSync(filename);
-        return fileString;
+        lineParser(fileString);
     } else {
         throw new Error('File with wrong extension!');
     };
