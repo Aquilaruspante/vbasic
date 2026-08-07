@@ -4,7 +4,7 @@ import lineParser from "vbasic-core";
 
 export function callFileNameParser(filename) {
     if (fileNameParser(filename)) {
-        const fileString = readFileSync(filename);
+        const fileString = readFileSync(filename, { encoding: 'utf-8' });
         lineParser(fileString);
     } else {
         throw new Error('File with wrong extension!');
