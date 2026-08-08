@@ -1,6 +1,8 @@
 export function output(outputArray) {
-    for (let outputObject of outputArray) {
-        produceOutput(outputObject);
+    if (outputArray) { // added because undefined value caused test to fail. to review
+        for (let outputObject of outputArray) {
+            produceOutput(outputObject);
+        };
     };
 };
 

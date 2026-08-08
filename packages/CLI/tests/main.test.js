@@ -27,7 +27,7 @@ describe('callFileNamePArser function', () => {
         vi.resetAllMocks();
     });
 
-    it('Should return string string when filNameParser true', () => {
+    it('Should return string when filNameParser true', () => {
         readFileSync.mockReturnValue('hello world');
         fileNameParser.mockReturnValue(true);
 
