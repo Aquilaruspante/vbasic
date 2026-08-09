@@ -44,12 +44,9 @@ export default function tokenize(line) {
 
     let evaluatedExpression;
 
-    if (buffer.length > 1) {
-        composeExpression(buffer);
-        evaluatedExpression = evaluateExpression(orderExpression(tokens.expression), tokens.expression.variables);        
-    } else {
-        evaluatedExpression = parseFloat(buffer);
-    }
+    
+    composeExpression(buffer);
+    evaluatedExpression = evaluateExpression(orderExpression(tokens.expression), tokens.expression.variables);           
 
     const evaluatedTokens = { ...tokens, expression: evaluatedExpression };
     return evaluatedTokens;
@@ -101,37 +98,41 @@ function orderExpression(expression) {
 }
 
 function evaluateExpression(order, variables) {
-    const firstOperator = order[0];
+    if (order.length) {
+        const firstOperator = order[0];
 
-    const firstVariable = parseFloat(variables[firstOperator.index]);
-    const secondVariable = parseFloat(variables[firstOperator.index + 1]);
+        const firstVariable = parseFloat(variables[firstOperator.index]);
+        const secondVariable = parseFloat(variables[firstOperator.index + 1]);
 
-    let expression;
+        let expression;
 
-    switch(firstOperator.operator) {
-        case '*':
-            expression = firstVariable * secondVariable;
-            break;
-        case '/':
-            expression = firstVariable / secondVariable;
-            break;
-        case '+':
-            expression = firstVariable + secondVariable;
-            break;
-        case '-':
-            expression = firstVariable - secondVariable;
-            break;
-    };
+        switch(firstOperator.operator) {
+            case '*':
+                expression = firstVariable * secondVariable;
+                break;
+            case '/':
+                expression = firstVariable / secondVariable;
+                break;
+            case '+':
+                expression = firstVariable + secondVariable;
+                break;
+            case '-':
+                expression = firstVariable - secondVariable;
+                break;
+        };
 
-    const newOrder = order.toSpliced(0, 1);
-    newOrder.forEach(operator => {
-        if (operator.index > firstOperator.index) operator.index -=1;
-    })
-    const newVariables = variables.toSpliced(firstOperator.index, 2, expression);
+        const newOrder = order.toSpliced(0, 1);
+        newOrder.forEach(operator => {
+            if (operator.index > firstOperator.index) operator.index -=1;
+        })
+        const newVariables = variables.toSpliced(firstOperator.index, 2, expression);
 
-    if (newOrder.length)  {
-        return evaluateExpression(newOrder, newVariables);
+        if (newOrder.length)  {
+            return evaluateExpression(newOrder, newVariables);
+        } else {
+            return expression;
+        };
     } else {
-        return expression;
+        return parseFloat(tokens.expression.variables[0]);
     };
 };
