@@ -1,7 +1,7 @@
 import fileNameParser from "./fileNameParser.js";
 import { readFileSync } from 'node:fs';
 import lineParser from "vbasic-core";
-import { output, produceOutput } from "./output.js";
+import output from "./output.js";
 
 export function callFileNameParser(filename) {
     if (fileNameParser(filename)) {
