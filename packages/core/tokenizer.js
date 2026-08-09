@@ -32,7 +32,11 @@ export default function tokenize(line) {
 
     for (let i = 0; i < line.length; i++) {
         evaluateFlags(line, i);
-        if (line[i] !== ' ') buffer += line[i];
+        if (line[i] !== ' ') {
+            buffer += line[i];
+        } else {
+            if (stringFlag && line[i] === ' ') buffer += line[i];
+        };
 
         if (!stringFlag && !numberFlag) {
             if(commands.includes(buffer)) {
@@ -71,10 +75,18 @@ function composeExpression(expression) {
             } else {
                 buffer += expression[i];
             }
-        }
-    }
+        } else {
+            if (expression[i] !== '"') buffer += expression[i];
+            if (expression[i] === '"') {
+                if (buffer.length) tokens.expression.variables.push({ value: buffer, type: 'string' });
+                buffer = '';
+            };
+            evaluateFlags(expression, i);
+        };
+    };
 
-    tokens.expression.variables.push(buffer);
+    if (buffer.length) tokens.expression.variables.push(buffer);
+
     buffer = '';
 };
 
@@ -101,8 +113,17 @@ function evaluateExpression(order, variables) {
     if (order.length) {
         const firstOperator = order[0];
 
-        const firstVariable = parseFloat(variables[firstOperator.index]);
-        const secondVariable = parseFloat(variables[firstOperator.index + 1]);
+        let firstVariable;
+        let secondVariable;
+
+        if (variables[firstOperator.index].type !== 'string') {
+            firstVariable = parseFloat(variables[firstOperator.index]);
+            secondVariable = parseFloat(variables[firstOperator.index + 1]);
+        } else {
+            firstVariable = variables[firstOperator.index].value;
+            secondVariable = variables[firstOperator.index + 1].value;
+        }
+        
 
         let expression;
 
@@ -133,6 +154,10 @@ function evaluateExpression(order, variables) {
             return expression;
         };
     } else {
-        return parseFloat(tokens.expression.variables[0]);
+        if (tokens.expression.variables[0].type !== 'string') {
+            return parseFloat(tokens.expression.variables[0]);
+        } else {
+            return tokens.expression.variables[0].value;
+        };
     };
 };
