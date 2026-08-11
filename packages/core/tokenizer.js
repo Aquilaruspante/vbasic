@@ -89,27 +89,38 @@ export default class Tokenizer {
                 firstVariable = parseFloat(variables[firstOperator.index]);
                 secondVariable = parseFloat(variables[firstOperator.index + 1]);
             } else {
-                firstVariable = variables[firstOperator.index].value;
-                secondVariable = variables[firstOperator.index + 1].value;
+                firstVariable = { value: variables[firstOperator.index].value, type: 'string' };
+                secondVariable = { value: variables[firstOperator.index + 1].value, type: 'string' };
             }
             
 
             let expression;
 
-            switch(firstOperator.operator) {
-                case '*':
-                    expression = firstVariable * secondVariable;
-                    break;
-                case '/':
-                    expression = firstVariable / secondVariable;
-                    break;
-                case '+':
-                    expression = firstVariable + secondVariable;
-                    break;
-                case '-':
-                    expression = firstVariable - secondVariable;
-                    break;
-            };
+            if (firstVariable.type === 'string' && secondVariable.type === 'string') {
+                if (firstOperator.operator === '+') {
+                    expression = {
+                        value: firstVariable.value + secondVariable.value,
+                        type: 'string'
+                    }
+                }
+            } else {
+                switch(firstOperator.operator) {
+                    case '*':
+                        expression = firstVariable * secondVariable;
+                        break;
+                    case '/':
+                        expression = firstVariable / secondVariable;
+                        break;
+                    case '+':
+                        expression = firstVariable + secondVariable;
+                        break;
+                    case '-':
+                        expression = firstVariable - secondVariable;
+                        break;
+                };
+            }
+
+            
 
             const newOrder = order.toSpliced(0, 1);
             newOrder.forEach(operator => {
@@ -120,7 +131,7 @@ export default class Tokenizer {
             if (newOrder.length)  {
                 return this.#evaluateExpression(newOrder, newVariables);
             } else {
-                return expression;
+                return expression.type === 'string' ? expression.value : expression;
             };
         } else {
             if (this.tokens.expression.variables[0].type !== 'string') {
