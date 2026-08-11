@@ -1,11 +1,14 @@
 {
-  "name": "vbasic-cli",
+  "name": "vbasic",
   "version": "1.0.0",
   "description": "",
   "license": "ISC",
   "author": "",
   "type": "module",
   "main": "index.js",
+  "bin": {
+    "vbasic": "./index.js"
+  },
   "scripts": {
     "test": "vitest watch"
   },
