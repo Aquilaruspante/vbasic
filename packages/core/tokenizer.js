@@ -38,19 +38,18 @@ export default class Tokenizer {
 
             if (!this.stringFlag) {
                 if (this.operators.includes(expression[i])) {
-                    this.tokens.expression.variables.push(expressionBuffer);
+                    if (expressionBuffer.length) this.tokens.expression.variables.push(expressionBuffer);
                     expressionBuffer = '';
                     this.tokens.expression.operators.push(expression[i]);
-                } else {
+                } else if (expression[i] !== '"') {
+                   
                     expressionBuffer += expression[i];
+                } else {
+                    if (expressionBuffer.length) this.tokens.expression.variables.push({ value: expressionBuffer, type: 'string' });
+                    expressionBuffer = '';
                 }
             } else {
                 if (expression[i] !== '"') expressionBuffer += expression[i];
-                if (expression[i] === '"') {
-                    if (expressionBuffer.length) this.tokens.expression.variables.push({ value: expressionBuffer, type: 'string' });
-                    expressionBuffer = '';
-                };
-                this.#evaluateFlags(expression, i);
             };
         };
 
