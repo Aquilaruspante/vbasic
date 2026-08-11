@@ -1,4 +1,4 @@
-import tokenize from './tokenizer.js';
+import Tokenizer from './tokenizer.js';
 
 export default function lineParser(text) {
     const output = [];
@@ -15,7 +15,8 @@ export default function lineParser(text) {
     };
 
     for (let line of Object.values(programObject)) {
-        output.push(tokenize(line));
+        const t = new Tokenizer();
+        output.push(t.tokenize(line));
     };
 
     return output;
