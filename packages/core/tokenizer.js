@@ -5,7 +5,9 @@ export default class Tokenizer {
             '+',
             '-',
             '*',
-            '/' 
+            '/',
+            ';',
+            ','
         ];
 
         this.tokens = {};
@@ -74,8 +76,14 @@ export default class Tokenizer {
             };
         };
 
+        for (let i = 0; i < operators.length; i++) {
+            if (operators[i] === ';' || operators[i] === ',') {
+                order.push({ operator: operators[i], index: i});
+            };
+        };
+
         return order;
-    }
+    };
 
 
     #evaluateExpression(order, variables) {
@@ -97,12 +105,17 @@ export default class Tokenizer {
             let expression;
 
             if (firstVariable.type === 'string' && secondVariable.type === 'string') {
-                if (firstOperator.operator === '+') {
+                if (firstOperator.operator === '+' || firstOperator.operator === ';') {
                     expression = {
                         value: firstVariable.value + secondVariable.value,
                         type: 'string'
-                    }
-                }
+                    };
+                } else if (firstOperator.operator === ',') {
+                    expression = {
+                        value: firstVariable.value + '    ' + secondVariable.value,
+                        type: 'string'
+                    };
+                };
             } else {
                 switch(firstOperator.operator) {
                     case '*':
