@@ -2,14 +2,21 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import lineParser from '../lineParser';
 
 vi.mock('../tokenizer.js', () => ({
-    default: vi.fn()  
+    default: vi.fn(() => (
+        class {
+            tokenize() {
+                return {};
+            }
+        }
+    ))  
 }))
 
-import tokenize from '../tokenizer.js';
+import Tokenizer from '../tokenizer.js';
 
 describe('lineParser', () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        let t = new Tokenizer();
     });
 
     it('Should call tokenize 3 times if 3 lines starting with numbers', () => {
@@ -17,10 +24,10 @@ describe('lineParser', () => {
 
         lineParser(string);
 
-        expect(tokenize).toHaveBeenCalledWith('name');
-        expect(tokenize).toHaveBeenCalledWith('hi');
-        expect(tokenize).toHaveBeenCalledWith('my');
-        expect(tokenize).toHaveBeenCalledTimes(3);
+        expect(t.tokenize).toHaveBeenCalledWith('name');
+        expect(t.tokenize).toHaveBeenCalledWith('hi');
+        expect(t.tokenize).toHaveBeenCalledWith('my');
+        expect(t.tokenize).toHaveBeenCalledTimes(3);
        
     });
 

@@ -1,11 +1,17 @@
-import tokenize from "../tokenizer";
-import { describe, it, expect } from 'vitest';
+import Tokenizer from "../tokenizer";
+import { describe, it, expect, beforeEach } from 'vitest';
 
-describe('tokenize function', () => {
+describe('tokenize method', () => {
+    let t;
+
+    beforeEach(() => {
+        t = new Tokenizer();
+    });
+
     it('Should print number 5 when line is "10 print 5"', () => {
         const line = '10 print 5';
         
-        const tokens = tokenize(line);
+        const tokens = t.tokenize(line);
         
         expect(tokens).toEqual({ command: 'print', expression: 5});
     });
