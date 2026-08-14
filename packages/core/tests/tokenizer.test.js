@@ -36,4 +36,32 @@ describe('tokenize method', () => {
         expect(tokens).toEqual({ command: 'print', expression: 14 });
         expect(spaceLessTokens).toEqual({ command: 'print', expression: 14});
     });
+
+    it('Should print "hello world" when line is "hello world" or "hello " + "world" or "hello "; "world"', () => {
+        const line = 'print "hello world"';
+        const plusLine = 'print "hello " + "world"';
+        const otherLine = 'print "hello "; "world"';
+
+        const t = new Tokenizer();
+        const t2 = new Tokenizer();
+        const t3 = new Tokenizer();
+
+        const tokens = t.tokenize(line);
+        const plusTokens = t2.tokenize(plusLine);
+        const otherLineTokens = t3.tokenize(otherLine);
+
+        expect(tokens).toEqual({ command: 'print', expression: 'hello world' });
+        expect(plusTokens).toEqual({ command: 'print', expression: 'hello world' });
+        expect(otherLineTokens).toEqual({ command: 'print', expression: 'hello world' });
+    });
+
+    it('Should print "hello    world" when line is print "hello","world"', () => {
+        const line = 'print "hello", "world"';
+
+        const t = new Tokenizer();
+
+        const tokens = t.tokenize(line);
+
+        expect(tokens).toEqual({ command: 'print', expression: 'hello    world'});
+    });
 });
