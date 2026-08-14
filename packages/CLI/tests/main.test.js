@@ -22,17 +22,23 @@ vi.mock('vbasic-core', () => ({
 
 import lineParser from "vbasic-core";
 
+vi.mock('../output.js', () => ({
+    default: vi.fn()
+}));
+
+import output from "../output.js";
+
 describe('callFileNamePArser function', () => {
     beforeEach(() => {
         vi.resetAllMocks();
     });
 
-    it('Should return string when filNameParser true', () => {
+    it('Should call output when fileNameParser true', () => {
         readFileSync.mockReturnValue('hello world');
         fileNameParser.mockReturnValue(true);
 
         const result = callFileNameParser('file.vbas');
-        expect(lineParser).toHaveBeenCalled();
+        expect(output).toHaveBeenCalled();
     });
 
     it('Should throw "file with wrong extension when fileNameParser false', () => {
