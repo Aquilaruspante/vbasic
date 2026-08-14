@@ -1,6 +1,9 @@
 {
   "name": "vbasic",
-  "workspaces": ["packages/CLI", "packages/core"],
+  "workspaces": [
+    "packages/CLI",
+    "packages/core"
+  ],
   "version": "1.0.0",
   "description": "",
   "homepage": "https://github.com/Aquilaruspante/vbasic#readme",

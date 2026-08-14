@@ -2,21 +2,20 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import lineParser from '../lineParser';
 
 vi.mock('../tokenizer.js', () => ({
-    default: vi.fn(() => (
+    default: vi.fn(
         class {
-            tokenize() {
-                return {};
-            }
+            tokenize= vi.fn((line) => {} )
         }
-    ))  
-}))
+    )
+}));
 
 import Tokenizer from '../tokenizer.js';
+let instances;
 
 describe('lineParser', () => {
     beforeEach(() => {
         vi.resetAllMocks();
-        let t = new Tokenizer();
+        instances = Tokenizer.mock.instances;
     });
 
     it('Should call tokenize 3 times if 3 lines starting with numbers', () => {
@@ -24,11 +23,10 @@ describe('lineParser', () => {
 
         lineParser(string);
 
-        expect(t.tokenize).toHaveBeenCalledWith('name');
-        expect(t.tokenize).toHaveBeenCalledWith('hi');
-        expect(t.tokenize).toHaveBeenCalledWith('my');
-        expect(t.tokenize).toHaveBeenCalledTimes(3);
-       
+        expect(instances).toHaveLength(3);
+        expect(instances[2].tokenize).toHaveBeenCalledWith('name');
+        expect(instances[0].tokenize).toHaveBeenCalledWith('hi');
+        expect(instances[1].tokenize).toHaveBeenCalledWith('my');
     });
 
     it('should ignore lines without numbers', () => {
@@ -36,10 +34,10 @@ describe('lineParser', () => {
 
         lineParser(string);
 
-        expect(tokenize).toHaveBeenCalledWith('name');
-        expect(tokenize).toHaveBeenCalledWith('hi');
-        expect(tokenize).toHaveBeenCalledWith('my');
-        expect(tokenize).toHaveBeenCalledTimes(3);
+        expect(instances).toHaveLength(3);
+        expect(instances[2].tokenize).toHaveBeenCalledWith('name');
+        expect(instances[0].tokenize).toHaveBeenCalledWith('hi');
+        expect(instances[1].tokenize).toHaveBeenCalledWith('my');
     })
 
     it('should not consider as address numbers not at the beginning of line', () => {
@@ -47,10 +45,10 @@ describe('lineParser', () => {
 
         lineParser(string);
 
-        expect(tokenize).toHaveBeenCalledWith('name');
-        expect(tokenize).toHaveBeenCalledWith('hi');
-        expect(tokenize).toHaveBeenCalledWith('my');
-        expect(tokenize).toHaveBeenCalledWith('ciao 5')
-        expect(tokenize).toHaveBeenCalledTimes(4);
+        expect(instances).toHaveLength(4);
+        expect(instances[3].tokenize).toHaveBeenCalledWith('name');
+        expect(instances[0].tokenize).toHaveBeenCalledWith('hi');
+        expect(instances[2].tokenize).toHaveBeenCalledWith('my');
+        expect(instances[1].tokenize).toHaveBeenCalledWith('ciao 5')
     })
 })
