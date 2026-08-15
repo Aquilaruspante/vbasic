@@ -30,7 +30,7 @@ export default class Tokenizer {
     };
 
     #composeExpression(expression) {
-        this.tokens.expression = { variables: [], operators: [] };
+        const composedExpression = { variables: [], operators: [] };
         this.stringFlag = false;
         this.numberFlag = false;
         let expressionBuffer = '';
@@ -40,24 +40,28 @@ export default class Tokenizer {
 
             if (!this.stringFlag) {
                 if (this.operators.includes(expression[i])) {
-                    if (expressionBuffer.length) this.tokens.expression.variables.push(expressionBuffer);
+                    if (expressionBuffer.length) composedExpression.variables.push(expressionBuffer);
                     expressionBuffer = '';
-                    this.tokens.expression.operators.push(expression[i]);
+                    composedExpression.operators.push(expression[i]);
                 } else if (expression[i] !== '"') {
                    
                     expressionBuffer += expression[i];
-                } else {
-                    if (expressionBuffer.length) this.tokens.expression.variables.push({ value: expressionBuffer, type: 'string' });
+                } else if (expression[i] === '"') {
+                    if (expressionBuffer.length) composedExpression.variables.push({ value: expressionBuffer, type: 'string' });
                     expressionBuffer = '';
+             
+
                 }
             } else {
                 if (expression[i] !== '"') expressionBuffer += expression[i];
             };
         };
 
-        if (expressionBuffer.length) this.tokens.expression.variables.push(expressionBuffer);
+        if (expressionBuffer.length) composedExpression.variables.push(expressionBuffer);
 
         expressionBuffer = '';
+
+        return composedExpression;
     };
 
     #orderExpression(expression) {
@@ -147,10 +151,10 @@ export default class Tokenizer {
                 return expression.type === 'string' ? expression.value : expression;
             };
         } else {
-            if (this.tokens.expression.variables[0].type !== 'string') {
-                return parseFloat(this.tokens.expression.variables[0]);
+            if (variables[0].type !== 'string') {
+                return parseFloat(variables[0]);
             } else {
-                return this.tokens.expression.variables[0].value;
+                return variables[0].value;
             };
         };
     };
@@ -174,9 +178,8 @@ export default class Tokenizer {
 
         let evaluatedExpression;
 
-        
-        this.#composeExpression(this.buffer);
-        evaluatedExpression = this.#evaluateExpression(this.#orderExpression(this.tokens.expression), this.tokens.expression.variables);           
+        const composedExpression = this.#composeExpression(this.buffer);
+        evaluatedExpression = this.#evaluateExpression(this.#orderExpression(composedExpression), composedExpression.variables);           
 
         const evaluatedTokens = { ...this.tokens, expression: evaluatedExpression };
         return evaluatedTokens;
