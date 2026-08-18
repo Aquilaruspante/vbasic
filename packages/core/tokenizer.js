@@ -34,30 +34,49 @@ export default class Tokenizer {
         this.stringFlag = false;
         this.numberFlag = false;
         let expressionBuffer = '';
+        let subExpressionBuffer = '';
+        let subExpressionCounter = 0;
         
         for (let i = 0; i < expression.length; i++) {
             this.#evaluateFlags(expression, i);
 
-            if (!this.stringFlag) {
-                if (this.operators.includes(expression[i])) {
-                    if (expressionBuffer.length) composedExpression.variables.push(expressionBuffer);
-                    expressionBuffer = '';
-                    composedExpression.operators.push(expression[i]);
-                } else if (expression[i] !== '"') {    
-                    expressionBuffer += expression[i];
-                } else if (expression[i] === '"') {
-                    if (expressionBuffer.length) composedExpression.variables.push({ value: expressionBuffer, type: 'string' });
-                    expressionBuffer = '';
+            if (subExpressionCounter === 0) {
+                if (!this.stringFlag) {
+                    if (this.operators.includes(expression[i])) {
+                        if (expressionBuffer.length) composedExpression.variables.push(expressionBuffer);
+                        expressionBuffer = '';
+                        composedExpression.operators.push(expression[i]);
+                    } else if (expression[i] !== '"' && expression[i] !== '(' && expression[i] !== ')') {    
+                        expressionBuffer += expression[i];
+                    } else if (expression[i] === '"') {
+                        if (expressionBuffer.length) composedExpression.variables.push({ value: expressionBuffer, type: 'string' });
+                        expressionBuffer = '';
+                    } else if (expression[i] === '(') {
+                        subExpressionCounter += 1;
+                    };
+                } else {
+                    if (expression[i] !== '"') expressionBuffer += expression[i];
                 };
             } else {
-                if (expression[i] !== '"') expressionBuffer += expression[i];
+                if (expression[i] === '(') {
+                    subExpressionCounter += 1;
+                };
+                if (expression[i] === ')') {
+                    subExpressionCounter -= 1;
+                };
+                subExpressionBuffer += expression[i];
+                if (subExpressionCounter === 0) {
+                    const subComposedExpression = this.#composeExpression(subExpressionBuffer);
+                    subExpressionBuffer = ''
+                    const evaluatedExpression = this.#evaluateExpression(this.#orderExpression(subComposedExpression), subComposedExpression.variables);
+                    composedExpression.variables.push(evaluatedExpression);
+                };
             };
         };
 
         if (expressionBuffer.length) composedExpression.variables.push(expressionBuffer);
 
         expressionBuffer = '';
-
         return composedExpression;
     };
 
