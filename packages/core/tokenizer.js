@@ -43,15 +43,12 @@ export default class Tokenizer {
                     if (expressionBuffer.length) composedExpression.variables.push(expressionBuffer);
                     expressionBuffer = '';
                     composedExpression.operators.push(expression[i]);
-                } else if (expression[i] !== '"') {
-                   
+                } else if (expression[i] !== '"') {    
                     expressionBuffer += expression[i];
                 } else if (expression[i] === '"') {
                     if (expressionBuffer.length) composedExpression.variables.push({ value: expressionBuffer, type: 'string' });
                     expressionBuffer = '';
-             
-
-                }
+                };
             } else {
                 if (expression[i] !== '"') expressionBuffer += expression[i];
             };
