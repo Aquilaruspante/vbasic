@@ -58,10 +58,40 @@ describe('tokenize method', () => {
     it('Should print "hello    world" when line is print "hello","world"', () => {
         const line = 'print "hello", "world"';
 
-        const t = new Tokenizer();
-
         const tokens = t.tokenize(line);
 
         expect(tokens).toEqual({ command: 'print', expression: 'hello    world'});
+    });
+
+    it('Should print 14 when expression (5 + 2) * 2', () => {
+        const line = 'print (5 + 2) * 2';
+
+        const tokens = t.tokenize(line);
+
+        expect(tokens).toEqual({ command: 'print', expression: 14 });
+    });
+
+    it('Should output 16 when expression (2 + 2) * (1 + 3)', () => {
+        const line = 'print (2 + 2) * (1 + 3)';
+
+        const tokens = t.tokenize(line);
+
+        expect(tokens).toEqual({ command: 'print', expression: 16 });
+    });
+
+    it('Should output 2 when expression ((2 + 5) * 2) / 7)', () => {
+        const line = 'print ((2 + 5) * 2) / 7)';
+
+        const tokens = t.tokenize(line);
+
+        expect(tokens).toEqual({ command: 'print', expression: 2});
+    });
+
+    it('Should output 12 when expression (6 / (12 - 10) * 4)', () => {
+        const line = 'print (6 / (12 - 10) * 4)';
+
+        const tokens = t.tokenize(line);
+
+        expect(tokens).toEqual({ command: 'print', expression: 12 });
     });
 });
