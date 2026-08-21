@@ -13,14 +13,14 @@ describe('tokenize method', () => {
         
         const tokens = t.tokenize(line);
         
-        expect(tokens).toEqual({ command: 'print', expression: 5});
+        expect(tokens).toEqual({ command: 'print', expression: { value: 5, type: 'number' }});
     });
 
     it('Should print 8 when line is "print 4 + 4"', () => {
         const line = 'print 4 + 4';
 
         const tokens = t.tokenize(line);
-        expect(tokens).toEqual({ command: 'print', expression: 8});
+        expect(tokens).toEqual({ command: 'print', expression: { value: 8, type: 'number' }});
     });
 
     it('Should print 14 when line i "print 4 + 5 * 4 / 2"', () => {
@@ -33,8 +33,8 @@ describe('tokenize method', () => {
         const tokens = t.tokenize(line);
         const spaceLessTokens = t2.tokenize(spaceLessLine);
 
-        expect(tokens).toEqual({ command: 'print', expression: 14 });
-        expect(spaceLessTokens).toEqual({ command: 'print', expression: 14});
+        expect(tokens).toEqual({ command: 'print', expression: { value: 14, type: 'number' }});
+        expect(spaceLessTokens).toEqual({ command: 'print', expression: { value: 14, type: 'number' }});
     });
 
     it('Should print "hello world" when line is "hello world" or "hello " + "world" or "hello "; "world"', () => {
@@ -50,9 +50,9 @@ describe('tokenize method', () => {
         const plusTokens = t2.tokenize(plusLine);
         const otherLineTokens = t3.tokenize(otherLine);
 
-        expect(tokens).toEqual({ command: 'print', expression: 'hello world' });
-        expect(plusTokens).toEqual({ command: 'print', expression: 'hello world' });
-        expect(otherLineTokens).toEqual({ command: 'print', expression: 'hello world' });
+        expect(tokens).toEqual({ command: 'print', expression: { value: 'hello world', type: 'string' }});
+        expect(plusTokens).toEqual({ command: 'print', expression: { value: 'hello world', type: 'string' }});
+        expect(otherLineTokens).toEqual({ command: 'print', expression: { value: 'hello world', type: 'string' }});
     });
 
     it('Should print "hello    world" when line is print "hello","world"', () => {
@@ -60,7 +60,7 @@ describe('tokenize method', () => {
 
         const tokens = t.tokenize(line);
 
-        expect(tokens).toEqual({ command: 'print', expression: 'hello    world'});
+        expect(tokens).toEqual({ command: 'print', expression: { value: 'hello    world', type: 'string' }});
     });
 
     it('Should print 14 when expression (5 + 2) * 2', () => {
@@ -68,7 +68,7 @@ describe('tokenize method', () => {
 
         const tokens = t.tokenize(line);
 
-        expect(tokens).toEqual({ command: 'print', expression: 14 });
+        expect(tokens).toEqual({ command: 'print', expression: { value: 14, type: 'number' }});
     });
 
     it('Should output 16 when expression (2 + 2) * (1 + 3)', () => {
@@ -76,7 +76,7 @@ describe('tokenize method', () => {
 
         const tokens = t.tokenize(line);
 
-        expect(tokens).toEqual({ command: 'print', expression: 16 });
+        expect(tokens).toEqual({ command: 'print', expression: { value: 16, type: 'number' }});
     });
 
     it('Should output 2 when expression ((2 + 5) * 2) / 7)', () => {
@@ -84,7 +84,7 @@ describe('tokenize method', () => {
 
         const tokens = t.tokenize(line);
 
-        expect(tokens).toEqual({ command: 'print', expression: 2});
+        expect(tokens).toEqual({ command: 'print', expression: { value: 2, type: 'number' }});
     });
 
     it('Should output 12 when expression (6 / (12 - 10) * 4)', () => {
@@ -92,6 +92,6 @@ describe('tokenize method', () => {
 
         const tokens = t.tokenize(line);
 
-        expect(tokens).toEqual({ command: 'print', expression: 12 });
+        expect(tokens).toEqual({ command: 'print', expression: { value: 12, type: 'number' }});
     });
 });

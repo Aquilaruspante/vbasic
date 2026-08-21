@@ -24,7 +24,7 @@ export default class Tokenizer {
             if (typeof parseInt(line[i]) === 'number' && !isNaN(parseInt(line[i]))) {
                 if (!this.numberFlag && !this.stringFlag) this.numberFlag = true;
             } else {
-                if (!this.numberFlag) this.numberFlag = false;
+                if (!this.stringFlag) this.numberFlag = false;
             };       
         };
     };
@@ -43,7 +43,7 @@ export default class Tokenizer {
             if (subExpressionCounter === 0) {
                 if (!this.stringFlag) {
                     if (this.operators.includes(expression[i])) {
-                        if (expressionBuffer.length) composedExpression.variables.push(expressionBuffer);
+                        if (expressionBuffer.length) composedExpression.variables.push({ value: expressionBuffer, type: 'number' });
                         expressionBuffer = '';
                         composedExpression.operators.push(expression[i]);
                     } else if (expression[i] !== '"' && expression[i] !== '(' && expression[i] !== ')') {    
@@ -67,14 +67,14 @@ export default class Tokenizer {
                 subExpressionBuffer += expression[i];
                 if (subExpressionCounter === 0) {
                     const subComposedExpression = this.#composeExpression(subExpressionBuffer);
-                    subExpressionBuffer = ''
+                    subExpressionBuffer = '';
                     const evaluatedExpression = this.#evaluateExpression(this.#orderExpression(subComposedExpression), subComposedExpression.variables);
                     composedExpression.variables.push(evaluatedExpression);
                 };
             };
         };
 
-        if (expressionBuffer.length) composedExpression.variables.push(expressionBuffer);
+        if (expressionBuffer.length) composedExpression.variables.push({ value: expressionBuffer, type: 'number' });
 
         expressionBuffer = '';
         return composedExpression;
@@ -113,14 +113,13 @@ export default class Tokenizer {
             let firstVariable;
             let secondVariable;
 
-            if (variables[firstOperator.index].type !== 'string') {
-                firstVariable = parseFloat(variables[firstOperator.index]);
-                secondVariable = parseFloat(variables[firstOperator.index + 1]);
-            } else {
+            if (variables[firstOperator.index].type === 'number') {
+                firstVariable = { value: parseFloat(variables[firstOperator.index].value), type: 'number' };
+                secondVariable = { value: parseFloat(variables[firstOperator.index + 1].value), type: 'number' };
+            } else if (variables[firstOperator.index].type === 'string' ) {
                 firstVariable = { value: variables[firstOperator.index].value, type: 'string' };
                 secondVariable = { value: variables[firstOperator.index + 1].value, type: 'string' };
-            }
-            
+            };
 
             let expression;
 
@@ -136,19 +135,31 @@ export default class Tokenizer {
                         type: 'string'
                     };
                 };
-            } else {
+            } else if (firstVariable.type === 'number' && secondVariable.type === 'number') {
                 switch(firstOperator.operator) {
                     case '*':
-                        expression = firstVariable * secondVariable;
+                        expression = {
+                            value: firstVariable.value * secondVariable.value,
+                            type: 'number'
+                        }
                         break;
                     case '/':
-                        expression = firstVariable / secondVariable;
+                        expression = {
+                            value: firstVariable.value / secondVariable.value,
+                            type: 'number'
+                        }
                         break;
                     case '+':
-                        expression = firstVariable + secondVariable;
+                        expression = {
+                            value: firstVariable.value + secondVariable.value,
+                            type: 'number'
+                        }
                         break;
                     case '-':
-                        expression = firstVariable - secondVariable;
+                        expression = {
+                            value: firstVariable.value - secondVariable.value,
+                            type: 'number'
+                        }
                         break;
                 };
             }
@@ -164,14 +175,10 @@ export default class Tokenizer {
             if (newOrder.length)  {
                 return this.#evaluateExpression(newOrder, newVariables);
             } else {
-                return expression.type === 'string' ? expression.value : expression;
+                return expression;
             };
         } else {
-            if (variables[0].type !== 'string') {
-                return parseFloat(variables[0]);
-            } else {
-                return variables[0].value;
-            };
+            return variables[0].type === 'number' ? { value: parseFloat(variables[0].value), type: 'number' } : variables[0];
         };
     };
 

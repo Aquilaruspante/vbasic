@@ -5,7 +5,7 @@ export default function output(outputArray) {
 
         switch (command) {
             case 'print':
-                console.log(expression);
+                console.log(expression.value);
                 break;
         };
     };
