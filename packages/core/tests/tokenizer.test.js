@@ -94,4 +94,12 @@ describe('tokenize method', () => {
 
         expect(tokens).toEqual({ command: 'print', expression: { value: 12, type: 'number' }});
     });
+
+    it('Should output helloworld when expression ("hello" + "world")', () => {
+        const line = 'print ("hello" + "world")';
+
+        const tokens = t.tokenize(line);
+
+        expect(tokens).toEqual({ command: 'print', expression: { value: 'helloworld', type: 'string' }});
+    });
 });
