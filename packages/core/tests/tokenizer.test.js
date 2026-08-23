@@ -102,4 +102,12 @@ describe('tokenize method', () => {
 
         expect(tokens).toEqual({ command: 'print', expression: { value: 'helloworld', type: 'string' }});
     });
+
+    it('should output 2 when expression is -1 + 3', () => {
+        const line = 'print -1 + 3';
+
+        const tokens = t.tokenize(line);
+
+        expect(tokens).toEqual({ command: 'print', expression: { value: 2, type: 'number' }});
+    });
 });

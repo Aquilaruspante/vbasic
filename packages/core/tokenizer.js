@@ -207,7 +207,6 @@ export default class Tokenizer {
         const evaluatedTokens = { ...this.tokens, expression: evaluatedExpression };
         return evaluatedTokens;
     };
-        
 };
 
 
